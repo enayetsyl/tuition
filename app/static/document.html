@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Document</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Document</h1>
+      <nav>
+        <a href="/ui/">Home</a>
+        <a href="/ui/documents.html">Documents</a>
+        <a href="/ui/upload.html">Upload PDF</a>
+      </nav>
+    </header>
+    <main>
+      <section>
+        <div id="docMeta"></div>
+        <table class="table" id="pagesTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const docId = params.get("id");
+      async function loadDoc() {
+        const res = await fetch(`/documents/${docId}`);
+        const data = await res.json();
+        const meta = document.getElementById("docMeta");
+        meta.innerHTML = `<h2>${
+          data.document.title || "(untitled)"
+        } <small class="badge">${data.document.status}</small></h2>`;
+        const tbody = document.querySelector("#pagesTable tbody");
+        tbody.innerHTML = "";
+        for (const p of data.pages) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${p.page_index}</td>
+            <td><span class="badge">${p.status}</span></td>
+            <td>
+              <a href="/ui/page.html?id=${p.id}">View</a>
+              <button data-id="${p.id}" class="retry">Retry</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+        document.querySelectorAll("button.retry").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            await fetch(`/pages/${btn.dataset.id}/retry`, { method: "POST" });
+            btn.disabled = false;
+            alert("Retried");
+          });
+        });
+      }
+      loadDoc();
+    </script>
+  </body>
+</html>

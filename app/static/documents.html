@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documents</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Documents</h1>
+      <nav>
+        <a href="/ui/">Home</a>
+        <a href="/ui/documents.html">Documents</a>
+        <a href="/ui/upload.html">Upload PDF</a>
+      </nav>
+    </header>
+    <main>
+      <section>
+        <table class="table" id="docsTable">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Total pages</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+    <script>
+      async function loadDocs() {
+        const res = await fetch("/documents");
+        const docs = await res.json();
+        const tbody = document.querySelector("#docsTable tbody");
+        tbody.innerHTML = "";
+        for (const d of docs) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${d.title || "(untitled)"}</td>
+            <td><span class="badge">${d.status}</span></td>
+            <td>${d.total_pages ?? "-"}</td>
+            <td>
+              <a href="/ui/document.html?id=${d.id}">Open</a>
+              <button data-id="${d.id}" class="ingest">Reingest</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+        document.querySelectorAll("button.ingest").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            await fetch(`/documents/${btn.dataset.id}/ingest`, {
+              method: "POST",
+            });
+            btn.disabled = false;
+            alert("Reingested");
+          });
+        });
+      }
+      loadDocs();
+    </script>
+  </body>
+</html>

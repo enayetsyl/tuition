@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Page</h1>
+      <nav>
+        <a href="/ui/">Home</a>
+        <a href="/ui/documents.html">Documents</a>
+        <a href="/ui/upload.html">Upload PDF</a>
+      </nav>
+    </header>
+    <main>
+      <section>
+        <div id="imgWrap"></div>
+        <div id="qs"></div>
+      </section>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const pageId = params.get("id");
+      async function loadPage() {
+        const imgUrl = `/pages/${pageId}/image`;
+        document.getElementById(
+          "imgWrap"
+        ).innerHTML = `<img class="page" src="${imgUrl}" alt="page image" />`;
+        const res = await fetch(`/pages/${pageId}/questions`);
+        const data = await res.json();
+        const qs = document.getElementById("qs");
+        qs.innerHTML =
+          "<h2>Questions</h2>" +
+          data
+            .map((item) => {
+              const q = item.question;
+              const opts = item.options
+                .map(
+                  (o) =>
+                    `<li>${o.label}. ${o.text} ${
+                      o.is_correct ? "<strong>(✓)</strong>" : ""
+                    }</li>`
+                )
+                .join("");
+              return `<div class="q"><h3>${q.number_on_page}. ${
+                q.prompt
+              }</h3><ul>${opts}</ul><p><em>${
+                q.explanation || ""
+              }</em></p></div>`;
+            })
+            .join("");
+      }
+      loadPage();
+    </script>
+  </body>
+</html>

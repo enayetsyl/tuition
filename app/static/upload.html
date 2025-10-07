@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Upload PDF</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Upload PDF</h1>
+      <nav>
+        <a href="/ui/">Home</a>
+        <a href="/ui/documents.html">Documents</a>
+        <a href="/ui/upload.html">Upload PDF</a>
+      </nav>
+    </header>
+    <main>
+      <section>
+        <form id="uploadForm">
+          <label for="title">Title</label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            placeholder="Enter title"
+            required
+          />
+          <label for="file">PDF File</label>
+          <input
+            type="file"
+            id="file"
+            name="file"
+            accept="application/pdf"
+            required
+          />
+          <button id="submitBtn" type="submit">Upload</button>
+        </form>
+        <p id="result"></p>
+      </section>
+    </main>
+    <script>
+      const form = document.getElementById("uploadForm");
+      const result = document.getElementById("result");
+      const btn = document.getElementById("submitBtn");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        btn.disabled = true;
+        result.textContent = "Uploading...";
+        const fd = new FormData();
+        const title = document.getElementById("title").value;
+        const file = document.getElementById("file").files[0];
+        fd.append("title", title);
+        fd.append("file", file);
+        try {
+          const res = await fetch("/documents", { method: "POST", body: fd });
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.detail || "Upload failed");
+          result.textContent = `Queued document ${json.id}`;
+        } catch (err) {
+          result.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
